@@ -495,7 +495,9 @@ void 	CModelPool::Render(IRender_Visual* m_pVisual, const Fmatrix& mTransform, i
     }break;
     case MT_PARTICLE_GROUP:{
         PS::CParticleGroup* pG			= dynamic_cast<PS::CParticleGroup*>(m_pVisual); VERIFY(pG);
-//		if (_IsBoxVisible(m_pVisual,mTransform))
+#if RENDER==R_R1
+		if (_IsBoxVisible(m_pVisual,mTransform))
+#endif
         {
             RCache.set_xform_world	  		(mTransform);
             for (PS::CParticleGroup::SItemVecIt i_it=pG->items.begin(); i_it!=pG->items.end(); i_it++){
@@ -507,7 +509,9 @@ void 	CModelPool::Render(IRender_Visual* m_pVisual, const Fmatrix& mTransform, i
         }
     }break;
     case MT_PARTICLE_EFFECT:{
-//		if (_IsBoxVisible(m_pVisual,mTransform))
+#if RENDER==R_R1
+		if (_IsBoxVisible(m_pVisual,mTransform))
+#endif
         {
             if (_IsValidShader(m_pVisual,priority,strictB2F)){
                 RCache.set_Shader			(m_pVisual->shader?m_pVisual->shader:Device.m_WireShader);
