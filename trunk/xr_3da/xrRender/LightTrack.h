@@ -7,6 +7,7 @@
 #pragma once
 
 const	float				lt_inc			= 4.f	;
+const	float				lt_smooth		= 1.f	;
 const	float				lt_dec			= 2.f	;
 const	int					lt_hemisamples	= 26	;
 
