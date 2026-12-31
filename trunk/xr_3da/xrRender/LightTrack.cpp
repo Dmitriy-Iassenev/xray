@@ -111,12 +111,13 @@ void	CROS_impl::update	(IRenderable* O)
 	float	radius;		radius	= O->renderable.visual->vis.sphere.R;
 	position.y			+=  .3f * radius;
 	Fvector	direction;	direction.random_dir();
-//.			position.mad(direction,0.25f*radius);
-//.			position.mad(direction,0.025f*radius);
+#if RENDER==R_R1
+	position.mad(direction,0.25f*radius);
+#endif
 
 	// sun-tracing
 #if RENDER==R_R1
-	light*	sun		=		(light*)RImplementation.L_DB->sun_adapted._get()	;
+	light*	sun		=		(light*)RImplementation.L_DB->sun_original._get()	;
 #else
 	light*	sun		=		(light*)RImplementation.Lights.sun_adapted._get()	;
 #endif
@@ -129,9 +130,12 @@ void	CROS_impl::update	(IRenderable* O)
 	}
 	
 	// hemi-tracing
-	bool	bFirstTime	=	(0==result_count);
 	if	(MODE & IRender_ObjectSpecific::TRACE_HEMI)	{
-		for (u32 it=0; it<(u32)ps_r2_dhemi_count;	it++)		{	// five samples per one frame
+#if RENDER==R_R1
+		for (u32 it=0; it<5; it++) {
+#else
+		for (u32 it=0; it<(u32)ps_r2_dhemi_count; it++) {
+#endif	// five samples per one frame
 			u32	sample		=	0				;
 			if	(result_count<lt_hemisamples)	{ sample=result_count; result_count++;							}
 			else								{ sample=(result_iterator%lt_hemisamples); result_iterator++;	}
@@ -139,7 +143,11 @@ void	CROS_impl::update	(IRenderable* O)
 			// take sample
 			Fvector	direction;	direction.set	(hdir[sample][0],hdir[sample][1],hdir[sample][2]).normalize	();
 //.			result[sample]	=	!g_pGameLevel->ObjectSpace.RayTest(position,direction,50.f,collide::rqtBoth,&cache[sample],_object);
-			result[sample]	=	!g_pGameLevel->ObjectSpace.RayTest(position,direction,50.f,collide::rqtStatic,&cache[sample],_object);
+#if RENDER==R_R1
+			result[sample]	= !g_pGameLevel->ObjectSpace.RayTest(position,direction,500.f,collide::rqtBoth,&cache[sample],_object);
+#else
+			result[sample]	= !g_pGameLevel->ObjectSpace.RayTest(position,direction,50.f,collide::rqtStatic,&cache[sample],_object);
+#endif
 			//	Msg				("%d:-- %s",sample,result[sample]?"true":"false");
 		}
 	}
@@ -150,8 +158,10 @@ void	CROS_impl::update	(IRenderable* O)
 	int		_pass			=	0;
 	for (int it=0; it<result_count; it++)	if (result[it])	_pass	++;
 	hemi_value				=	float	(_pass)/float(result_count?result_count:1);
-	hemi_value				*=	ps_r2_dhemi_scale;
-	if (bFirstTime)			hemi_smooth		= hemi_value;
+#if RENDER==R_R2
+	hemi_value				*= ps_r2_dhemi_scale;
+	if (0==result_count)		hemi_smooth	= hemi_value;
+#endif
 	update_smooth			()	;
 
 	// light-tracing
@@ -213,7 +223,11 @@ void	CROS_impl::update	(IRenderable* O)
 			CROS_impl::Light&	L		= lights.back()				;
 			L.source					= sun						;
 			L.color.mul_rgb				(sun->color,sun_smooth/2)	;
-			L.energy					= sun_smooth				;
+#if RENDER==R_R1
+			L.energy				= sun_smooth/2;
+#else
+			L.energy				= sun_smooth;
+#endif
 		}
 
 		// Sort lights by importance - important for R1-shadows
@@ -235,7 +249,10 @@ void	CROS_impl::update	(IRenderable* O)
 		for (u32 lit=0; lit<lights.size(); lit++)	{
 			float	d	=	lights[lit].source->position.distance_to(position);
 			float	r	=	lights[lit].source->range;
-			float	a	=	clampr(1.f - d/(r+EPS),0.f,1.f)*(lights[lit].source->flags.bStatic?1.f:2.f);
+			float	a	=	clampr(1.f - d/(r+EPS),0.f,1.f);
+#if RENDER==R_R2
+			a		*= (lights[lit].source->flags.bStatic?1.f:2.f);
+#endif
 			lacc.x		+=	lights[lit].color.r*a;
 			lacc.y		+=	lights[lit].color.g*a;
 			lacc.z		+=	lights[lit].color.b*a;
@@ -259,8 +276,12 @@ void	CROS_impl::update_smooth	(IRenderable* O)
 
 	dwFrameSmooth			=	Device.dwFrame					;
 	if (O && (0==result_count))	update(O)						;	// First time only
-	float	l_f				=	Device.fTimeDelta*ps_r2_lt_smooth;
-	clamp	(l_f,0.f,1.f)	;
+#if RENDER==R_R1
+	float l_f				= Device.fTimeDelta*lt_smooth;
+#else
+	float l_f				= Device.fTimeDelta*ps_r2_lt_smooth;
+	clamp	(l_f,0.f,1.f);
+#endif
 	float	l_i				=	1.f-l_f							;
 	hemi_smooth				=	hemi_value*l_f + hemi_smooth*l_i;
 	sun_smooth				=	sun_value *l_f + sun_smooth *l_i;
