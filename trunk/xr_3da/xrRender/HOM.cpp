@@ -273,7 +273,9 @@ IC	BOOL	_visible	(Fbox& B, Fmatrix& m_xform_01)
 BOOL CHOM::visible		(Fbox3& B)
 {
 	if (!bEnabled)							return TRUE;
+#if RENDER==R_R2
 	if (B.contains(Device.vCameraPosition))	return TRUE;
+#endif
 	return _visible		(B,m_xform_01)		;
 }
 
@@ -303,7 +305,11 @@ BOOL CHOM::visible		(vis_data& vis)
 	if (result)
 	{
 		// visible	- delay next test
+#if RENDER==R_R1
+		delay			= ::Random.randI	(2,5);
+#else
 		delay			= ::Random.randI	(5*2,5*5);
+#endif
 	} else {
 		// hidden	- shedule to next frame
 	}
