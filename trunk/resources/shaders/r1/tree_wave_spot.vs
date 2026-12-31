@@ -24,12 +24,20 @@ vf_spot main (av v)
 
 	// 
 	float 	base 	= m_xform._24;			// take base height from matrix
-	float 	dp	= calc_cyclic  (wave.w+dot(pos,(float3)wave));
-	float 	H 	= pos.y - base;			// height of vertex (scaled, rotated, etc.)
-	float 	frac 	= v.misc.z*consts.x;		// fractional (or rigidity)
-	float 	inten 	= H * dp;			// intensity
-	float2 	result	= calc_xz_wave	(wind.xz*inten, frac);
-	float4 	f_pos 	= float4(pos.x+result.x, pos.y, pos.z+result.y, 1);
+	float dp = sin(wave.w+dot(pos,(float3)wave));
+	float H = pos.y - base;			// height of vertex (scaled, rotated, etc.)
+	float frac = v.misc.z*consts.x;		// fractional (or rigidity)
+	float inten = H * dp;			// intensity
+
+	// Bezier
+	float3 ctrl1 = float3(0.f, 0.f, 0.f);
+	float3 ctrl2 = float3(0.f, H/2.f, 0.f);
+	float3 ctrl3 = float3(wind.x*inten, H, wind.z*inten);
+
+	float3 temp = lerp(ctrl1, ctrl2, frac);
+	float3 temp2 = lerp(ctrl2, ctrl3, frac);
+	float3 result = lerp(temp, temp2, frac);
+	float4 f_pos = float4(pos.x+result.x, pos.y, pos.z+result.z, 1);
 	float3 	f_N 	= normalize 	(mul (m_xform,  unpack_normal(v.nc)));
 
 	// Final xform
