@@ -198,8 +198,12 @@ void CDetailManager::UpdateVisibleM()
 {
 	Fvector		EYE				= Device.vCameraPosition;
 	
+#if RENDER==R_R1
+	CFrustum	View			= RImplementation.ViewBase;
+#else
 	CFrustum	View;
 	View.CreateFromMatrix		(Device.mFullTransform, FRUSTUM_P_LRTB + FRUSTUM_P_FAR);
+#endif
 
 	float fade_limit			= dm_fade;	fade_limit=fade_limit*fade_limit;
 	float fade_start			= 1.f;		fade_start=fade_start*fade_start;
