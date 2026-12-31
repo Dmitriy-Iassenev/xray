@@ -267,8 +267,7 @@ void CLightR_Manager::render_spot	()
 			L->spatial.sector,
 			L_combine,
 			L_pos,
-			TRUE,
-			TRUE			// precise portals
+			TRUE
 			);
 
 		//		4. Analyze if HUD intersects light volume
