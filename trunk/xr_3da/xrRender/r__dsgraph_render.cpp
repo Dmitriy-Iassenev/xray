@@ -367,7 +367,11 @@ void R_dsgraph_structure::r_dsgraph_render_hud	()
 	Fmatrix Pold				= Device.mProject;
 	Fmatrix FTold				= Device.mFullTransform;
 	Device.mProject.build_projection(
-		deg2rad(psHUD_FOV*Device.fFOV /* *Device.fASPECT*/ ), 
+#if RENDER==R_R1
+		deg2rad(psHUD_FOV*Device.fFOV*Device.fASPECT),
+#else
+		deg2rad(psHUD_FOV*Device.fFOV),
+#endif 
 		Device.fASPECT, VIEWPORT_NEAR, 
 		g_pGamePersistent->Environment().CurrentEnv.far_plane);
 
