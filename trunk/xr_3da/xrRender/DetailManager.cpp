@@ -289,13 +289,30 @@ void CDetailManager::Render	()
 	if (!psDeviceFlags.is(rsDetails))	return;
 #endif
 
-	// MT
+#if RENDER==R_R1
+	// Restore the original R1 order: update the detail cache and visibility
+	// synchronously immediately before rendering.
+	float factor			= g_pGamePersistent->Environment().wind_strength_factor;
+	swing_current.lerp		(swing_desc[0],swing_desc[1],factor);
+
+	Fvector		EYE			= Device.vCameraPosition;
+	int s_x					= iFloor(EYE.x/dm_slot_size+.5f);
+	int s_z					= iFloor(EYE.z/dm_slot_size+.5f);
+
+	Device.Statistic->RenderDUMP_DT_Cache.Begin	();
+	cache_Update			(s_x,s_z,EYE,dm_max_decompress);
+	Device.Statistic->RenderDUMP_DT_Cache.End	();
+
+	UpdateVisibleM			();
+#else
+	// R2 keeps the threaded detail preparation path.
 	MT_SYNC					();
 
 	Device.Statistic->RenderDUMP_DT_Render.Begin	();
 
 	float factor			= g_pGamePersistent->Environment().wind_strength_factor;
 	swing_current.lerp		(swing_desc[0],swing_desc[1],factor);
+#endif
 
 	RCache.set_CullMode		(CULL_NONE);
 	RCache.set_xform_world	(Fidentity);
@@ -303,7 +320,9 @@ void CDetailManager::Render	()
 	else					soft_Render	();
 	RCache.set_CullMode		(CULL_CCW);
 	Device.Statistic->RenderDUMP_DT_Render.End	();
+#if RENDER==R_R2
 	m_frame_rendered		= Device.dwFrame;
+#endif
 }
 
 void __stdcall	CDetailManager::MT_CALC		()
