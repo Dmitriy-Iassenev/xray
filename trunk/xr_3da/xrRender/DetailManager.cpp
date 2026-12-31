@@ -308,11 +308,11 @@ void CDetailManager::Render	()
 	// R2 keeps the threaded detail preparation path.
 	MT_SYNC					();
 
-	Device.Statistic->RenderDUMP_DT_Render.Begin	();
-
 	float factor			= g_pGamePersistent->Environment().wind_strength_factor;
 	swing_current.lerp		(swing_desc[0],swing_desc[1],factor);
 #endif
+
+	Device.Statistic->RenderDUMP_DT_Render.Begin	();
 
 	RCache.set_CullMode		(CULL_NONE);
 	RCache.set_xform_world	(Fidentity);
