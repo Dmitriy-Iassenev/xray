@@ -130,6 +130,9 @@ void	CROS_impl::update	(IRenderable* O)
 	}
 	
 	// hemi-tracing
+#if RENDER==R_R2
+	bool bFirstTime = (0==result_count);
+#endif
 	if	(MODE & IRender_ObjectSpecific::TRACE_HEMI)	{
 #if RENDER==R_R1
 		for (u32 it=0; it<5; it++) {
@@ -160,7 +163,7 @@ void	CROS_impl::update	(IRenderable* O)
 	hemi_value				=	float	(_pass)/float(result_count?result_count:1);
 #if RENDER==R_R2
 	hemi_value				*= ps_r2_dhemi_scale;
-	if (0==result_count)		hemi_smooth	= hemi_value;
+	if (bFirstTime)		hemi_smooth	= hemi_value;
 #endif
 	update_smooth			()	;
 
@@ -271,16 +274,18 @@ extern float ps_r2_lt_smooth;
 // hemi & sun: update and smooth
 void	CROS_impl::update_smooth	(IRenderable* O)
 {
+#if RENDER==R_R1
+	(void)O;
+	dwFrameSmooth			= Device.dwFrame					;
+	float l_f				= Device.fTimeDelta*lt_smooth;
+#else
 	if (dwFrameSmooth == Device.dwFrame)
 		return;
 
-	dwFrameSmooth			=	Device.dwFrame					;
+	dwFrameSmooth			= Device.dwFrame					;
 	if (O && (0==result_count))	update(O)						;	// First time only
-#if RENDER==R_R1
-	float l_f				= Device.fTimeDelta*lt_smooth;
-#else
 	float l_f				= Device.fTimeDelta*ps_r2_lt_smooth;
-	clamp	(l_f,0.f,1.f);
+	clamp	(l_f,0.f,1.f)	;
 #endif
 	float	l_i				=	1.f-l_f							;
 	hemi_smooth				=	hemi_value*l_f + hemi_smooth*l_i;
