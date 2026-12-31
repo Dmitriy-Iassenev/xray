@@ -8,7 +8,11 @@ light::light		(void)	: ISpatial(g_SpatialSpace)
 	flags.bStatic	= false;
 	flags.bActive	= false;
 	flags.bShadow	= false;
+#if RENDER==R_R1
+	position.set	(0,0,0);
+#else
 	position.set	(0,-1000,0);
+#endif
 	direction.set	(0,-1,0);
 	right.set		(0,0,0);
 	range			= 8.f;
@@ -118,7 +122,11 @@ void	light::set_cone			(float angle)		{
 void	light::set_rotation		(const Fvector& D, const Fvector& R)	{ 
 	Fvector	old_D		= direction;
 	direction.normalize	(D);
+#if RENDER==R_R1
+	right.normalize_safe(R);
+#else
 	right.normalize(R);
+#endif
 	if (!fsimilar(1.f, old_D.dotproduct(D)))	spatial_move	();
 }
 
