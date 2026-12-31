@@ -80,10 +80,10 @@ CRenderTarget::~CRenderTarget	()
 
 void	CRenderTarget::calc_tc_noise		(Fvector2& p0, Fvector2& p1)
 {
-\tCTexture*\tT\t\t\t\t\t= RCache.get_ActiveTexture\t(2);
-\tVERIFY2\t\t(T, "Texture #3 in noise shader should be setted up");
-\tu32\t\t\ttw\t\t\t\t\t= iCeil(float(T->get_Width\t())*param_noise_scale+EPS_S);
-\tu32\t\t\t\tth\t\t\t\t\t= iCeil(float(T->get_Height ())*param_noise_scale+EPS_S);
+	CTexture*	T					= RCache.get_ActiveTexture	(2);
+	VERIFY2		(T, "Texture #3 in noise shader should be setted up");
+	u32		tw					= iCeil(float(T->get_Width	())*param_noise_scale+EPS_S);
+	u32			th					= iCeil(float(T->get_Height ())*param_noise_scale+EPS_S);
 	VERIFY2		(tw && th, "Noise scale can't be zero in any way");
 //.	if (bDebug)	Msg			("%d,%d,%f",tw,th,param_noise_scale);
 
