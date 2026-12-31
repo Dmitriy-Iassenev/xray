@@ -73,6 +73,7 @@ void R_dsgraph_structure::r_dsgraph_insert_dynamic	(IRender_Visual *pVisual, Fve
 
 	// HUD rendering
 	if (RI.val_bHUD)			{
+#if RENDER==R_R2
 		if (sh->flags.bStrictB2F)	{
 			mapSorted_Node* N		= mapSorted.insertInAnyWay	(distSQ);
 			N->val.ssa				= SSA;
@@ -81,7 +82,9 @@ void R_dsgraph_structure::r_dsgraph_insert_dynamic	(IRender_Visual *pVisual, Fve
 			N->val.Matrix			= *RI.val_pTransform;
 			N->val.se				= sh;
 			return;
-		} else {
+		} else
+#endif
+		{
 			mapHUD_Node* N			= mapHUD.insertInAnyWay		(distSQ);
 			N->val.ssa				= SSA;
 			N->val.pObject			= RI.val_pObject;
@@ -309,6 +312,10 @@ void CRender::add_leafs_Dynamic	(IRender_Visual *pVisual)
 		{
 			// Add all children, doesn't perform any tests
 			CKinematics * pV			= (CKinematics*)pVisual;
+#if RENDER==R_R1
+			pV->CalculateBones			(TRUE);
+			pV->CalculateWallmarks		();
+#endif
 			BOOL	_use_lod			= FALSE	;
 			if (pV->m_lod)				
 			{
@@ -321,8 +328,10 @@ void CRender::add_leafs_Dynamic	(IRender_Visual *pVisual)
 			{
 				add_leafs_Dynamic			(pV->m_lod)		;
 			} else {
+#if RENDER==R_R2
 				pV->CalculateBones			(TRUE);
 				pV->CalculateWallmarks		();		//. bug?
+#endif
 				I = pV->children.begin		();
 				E = pV->children.end		();
 				for (; I!=E; I++)	add_leafs_Dynamic	(*I);
@@ -476,6 +485,9 @@ BOOL CRender::add_Dynamic(IRender_Visual *pVisual, u32 planes)
 		{
 			// Add all children, doesn't perform any tests
 			CKinematics * pV			= (CKinematics*)pVisual;
+#if RENDER==R_R1
+			pV->CalculateBones			(TRUE);
+#endif
 			BOOL	_use_lod			= FALSE	;
 			if (pV->m_lod)				
 			{
@@ -489,8 +501,10 @@ BOOL CRender::add_Dynamic(IRender_Visual *pVisual, u32 planes)
 				add_leafs_Dynamic			(pV->m_lod)		;
 			} else 
 			{
+#if RENDER==R_R2
 				pV->CalculateBones			(TRUE);
 				pV->CalculateWallmarks		();		//. bug?
+#endif
 				I = pV->children.begin		();
 				E = pV->children.end		();
 				for (; I!=E; I++)	add_leafs_Dynamic	(*I);
